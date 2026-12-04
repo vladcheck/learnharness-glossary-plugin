@@ -29,7 +29,7 @@ if (existing.status === 0) {
   process.exit(0);
 }
 
-run("npm run build");
+run("pnpm run build");
 
 const staging = path.join(root, "out");
 fs.rmSync(staging, { force: true, recursive: true });
