@@ -164,41 +164,41 @@ console.log(`dataDirectory: ${dataDirectory}`);
 const cleanup = activate(ctx);
 
 const expectedOps = [
-  "terms/list", "terms/upsert", "terms/delete", "terms/export",
-  "activity/scan", "settings/get", "settings/set", "chats/list",
+  "terms-list", "terms-upsert", "terms-delete", "terms-export",
+  "activity-scan", "settings-get", "settings-set", "chats-list",
 ];
 assert.deepEqual([...handlers.keys()], expectedOps);
 console.log("\nAll 8 ops registered:", [...handlers.keys()].join(", "));
 
 // settings roundtrip with clamping (0.50–0.95)
-let settings = (await call("settings/get", {})).settings;
+let settings = (await call("settings-get", {})).settings;
 assert.deepEqual(settings, { threshold: 0.75, autoScanOpenChat: true });
 report("settings/get (defaults)", settings);
 
-settings = (await call("settings/set", { settings: { threshold: 0.2 } })).settings;
+settings = (await call("settings-set", { settings: { threshold: 0.2 } })).settings;
 assert.equal(settings.threshold, 0.5, "threshold below 0.50 clamps to 0.50");
-settings = (await call("settings/set", { settings: { threshold: 0.99 } })).settings;
+settings = (await call("settings-set", { settings: { threshold: 0.99 } })).settings;
 assert.equal(settings.threshold, 0.95, "threshold above 0.95 clamps to 0.95");
-settings = (await call("settings/set", { settings: { autoScanOpenChat: false } })).settings;
+settings = (await call("settings-set", { settings: { autoScanOpenChat: false } })).settings;
 assert.equal(settings.autoScanOpenChat, false);
-settings = (await call("settings/set", { settings: { threshold: 0.5 } })).settings;
+settings = (await call("settings-set", { settings: { threshold: 0.5 } })).settings;
 report("settings after clamped sets", settings);
 const storedSettings = JSON.parse(fs.readFileSync(path.join(dataDirectory, "settings.json"), "utf8"));
 assert.deepEqual(storedSettings, { version: 1, settings });
 console.log("settings.json persisted:", JSON.stringify(storedSettings));
 await assert.rejects(
-  call("settings/set", { settings: { threshold: "high" } }),
+  call("settings-set", { settings: { threshold: "high" } }),
   /settings\.threshold must be a finite number/,
 );
 
 // chats/list
-const chatList = await call("chats/list", {});
+const chatList = await call("chats-list", {});
 assert.equal(chatList.chats.length, 3);
-report("chats/list", chatList);
+report("chats-list", chatList);
 
 // terms/upsert: two senses of "лук"
 const lookTerm = (
-  await call("terms/upsert", {
+  await call("terms-upsert", {
     term: {
       form: "лук",
       definition: "Англицизм из английского look: образ, стиль, внешнее вид.",
@@ -212,7 +212,7 @@ const lookTerm = (
   })
 ).term;
 const onionTerm = (
-  await call("terms/upsert", {
+  await call("terms-upsert", {
     term: {
       form: "лук",
       definition: "Овощ: основа супов и жарки.",
@@ -243,8 +243,8 @@ for (const term of storedTerms.terms) {
 }
 
 // activity/scan on the two single-sense probe chats
-const scanLearning = await call("activity/scan", { chatId: "chat-learning" });
-const scanCooking = await call("activity/scan", { chatId: "chat-cooking" });
+const scanLearning = await call("activity-scan", { chatId: "chat-learning" });
+const scanCooking = await call("activity-scan", { chatId: "chat-cooking" });
 report("activity/scan chat-learning (look window)", scanLearning);
 report("activity/scan chat-cooking (onion window)", scanCooking);
 assert.equal(scanLearning.chatTitle, chatLearning.title);
@@ -303,7 +303,7 @@ assert.ok(Math.abs(lookInLearning.confidence - confLookLearning) < 1e-9, "report
 assert.ok(Math.abs(onionInCooking.confidence - confOnionCooking) < 1e-9, "report item matches stored-vector cosine");
 
 // one chat with two windows: per-term best must pick opposite windows
-const scanMixed = await call("activity/scan", { chatId: "chat-mixed" });
+const scanMixed = await call("activity-scan", { chatId: "chat-mixed" });
 report("activity/scan chat-mixed (two windows)", scanMixed);
 assert.equal(scanMixed.scannedMessages, 2);
 assert.equal(scanMixed.pendingMessages, 0);
@@ -324,19 +324,19 @@ for (const entry of cache.entries) {
 console.log(`cache/chat-mixed.json: ${cache.entries.length} entries keyed messageId+hash`);
 
 // terms/list roundtrip
-const list = await call("terms/list", {});
+const list = await call("terms-list", {});
 assert.equal(list.terms.length, 2);
 assert.deepEqual(
   list.terms.map((term) => term.id).sort(),
   [lookTerm.id, onionTerm.id].sort(),
 );
 assert.deepEqual(list.terms.map((term) => term.form), ["лук", "лук"]);
-report("terms/list", list.terms.map(({ id, form, definition, lessonChatId, updatedAt }) => ({ id, form, definition, lessonChatId, updatedAt })));
+report("terms-list", list.terms.map(({ id, form, definition, lessonChatId, updatedAt }) => ({ id, form, definition, lessonChatId, updatedAt })));
 
 // context edit re-embeds
 const before = storedTerms.terms.find((term) => term.id === lookTerm.id).embedding;
 const edited = (
-  await call("terms/upsert", {
+  await call("terms-upsert", {
     term: {
       id: lookTerm.id,
       form: "лук",
@@ -359,8 +359,8 @@ assert.ok(after.embedding && after.embedding.length === 384);
 report("edited term meta (context edit re-embeds)", edited);
 
 // exports: written AND returned, non-empty
-const exportedMd = await call("terms/export", { format: "markdown" });
-const exportedCsv = await call("terms/export", { format: "csv" });
+const exportedMd = await call("terms-export", { format: "markdown" });
+const exportedCsv = await call("terms-export", { format: "csv" });
 assert.match(exportedMd.filename, /^glossary-\d{8}\.md$/);
 assert.match(exportedCsv.filename, /^glossary-\d{8}\.csv$/);
 assert.ok(exportedMd.content.length > 50 && exportedCsv.content.length > 50, "export contents non-empty");
@@ -375,10 +375,10 @@ console.log("--- csv export head ---");
 console.log(exportedCsv.content.split("\n").slice(0, 3).join("\n"));
 
 // terms/delete + unknown chat scan
-const deleted = await call("terms/delete", { id: onionTerm.id });
+const deleted = await call("terms-delete", { id: onionTerm.id });
 assert.deepEqual(deleted, {});
-assert.equal((await call("terms/list", {})).terms.length, 1);
-const emptyScan = await call("activity/scan", { chatId: "chat-does-not-exist" });
+assert.equal((await call("terms-list", {})).terms.length, 1);
+const emptyScan = await call("activity-scan", { chatId: "chat-does-not-exist" });
 report("activity/scan unknown chat", emptyScan);
 assert.deepEqual(emptyScan, {
   chatId: "chat-does-not-exist",

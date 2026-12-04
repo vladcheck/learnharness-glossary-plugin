@@ -90,7 +90,7 @@ export async function activate(ctx: PluginFrontendContext): Promise<PluginCleanu
   async function save(patch: Partial<PluginSettings>): Promise<void> {
     const merged: PluginSettings = { ...(current ?? DEFAULT_SETTINGS), ...patch };
     try {
-      const accepted = await ctx.call<{ settings: unknown }>("settings/set", { settings: merged });
+      const accepted = await ctx.call<{ settings: unknown }>("settings-set", { settings: merged });
       if (!disposed && !ctx.signal.aborted) apply(accepted.settings);
     } catch (error) {
       console.error("Glossary: saving settings failed.", error);
@@ -98,7 +98,7 @@ export async function activate(ctx: PluginFrontendContext): Promise<PluginCleanu
   }
 
   async function refreshSettings(): Promise<void> {
-    const loaded = await ctx.call<{ settings: unknown }>("settings/get");
+    const loaded = await ctx.call<{ settings: unknown }>("settings-get");
     if (!disposed && !ctx.signal.aborted) apply(loaded.settings);
   }
 

@@ -314,14 +314,14 @@ export function activate(ctx: PluginBackendContext): () => void {
     });
 
   const disposers = [
-    handle("terms/list", () => ({ terms: store.listTerms().map(toMeta) })),
-    handle("terms/upsert", (input) => upsertTerm(input)),
-    handle("terms/delete", (input) => deleteTerm(input)),
-    handle("terms/export", (input) => exportTerms(input)),
-    handle("activity/scan", (input) => scan(input)),
-    handle("settings/get", () => ({ settings: { ...settings } })),
-    handle("settings/set", (input) => setSettings(input)),
-    handle("chats/list", () => listChats()),
+    handle("terms-list", () => ({ terms: store.listTerms().map(toMeta) })),
+    handle("terms-upsert", (input) => upsertTerm(input)),
+    handle("terms-delete", (input) => deleteTerm(input)),
+    handle("terms-export", (input) => exportTerms(input)),
+    handle("activity-scan", (input) => scan(input)),
+    handle("settings-get", () => ({ settings: { ...settings } })),
+    handle("settings-set", (input) => setSettings(input)),
+    handle("chats-list", () => listChats()),
   ];
 
   return () => {

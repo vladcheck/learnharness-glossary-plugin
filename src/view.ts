@@ -67,7 +67,7 @@ export function mountGlossaryView(
     if (signal.aborted) return;
     const sequence = ++refreshSequence;
     try {
-      const result = await ctx.call<{ terms: TermMeta[] }>("terms/list");
+      const result = await ctx.call<{ terms: TermMeta[] }>("terms-list");
       if (signal.aborted || sequence !== refreshSequence) return;
       terms = result.terms;
       renderList();
@@ -150,7 +150,7 @@ export function mountGlossaryView(
     yes.type = "button";
     yes.addEventListener("click", () => {
       void ctx
-        .call<unknown>("terms/delete", { id: term.id })
+        .call<unknown>("terms-delete", { id: term.id })
         .then(() => void refresh())
         .catch((error: unknown) => {
           if (signal.aborted) return;
@@ -166,7 +166,7 @@ export function mountGlossaryView(
   async function exportTerms(format: "markdown" | "csv"): Promise<void> {
     if (signal.aborted) return;
     try {
-      const result = await ctx.call<{ filename: string; content: string }>("terms/export", { format });
+      const result = await ctx.call<{ filename: string; content: string }>("terms-export", { format });
       if (signal.aborted) return;
       lastExportContent = result.content;
       exportPath.textContent = `Saved to ${result.filename}`;
