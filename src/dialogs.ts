@@ -36,7 +36,7 @@ export interface TermDialogPrefill {
   note?: string;
 }
 
-/** Open the shared Add/Edit term dialog; saving calls "terms/upsert". */
+/** Open the shared Add/Edit term dialog; saving calls "terms-upsert". */
 export function openTermDialog(
   ctx: PluginFrontendContext,
   signal: AbortSignal,
@@ -109,7 +109,7 @@ export function openTermDialog(
     saving = true;
     save.disabled = true;
     void ctx
-      .call<{ term: TermMeta }>("terms/upsert", { term })
+      .call<{ term: TermMeta }>("terms-upsert", { term })
       .then((result) => {
         handle?.dispose();
         if (!signal.aborted) onSaved?.(result.term);

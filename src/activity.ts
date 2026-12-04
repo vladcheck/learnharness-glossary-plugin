@@ -113,7 +113,7 @@ export function mountActivityPanel(
 
   async function loadChats(): Promise<void> {
     try {
-      const result = await ctx.call<{ chats: ChatSummary[] }>("chats/list");
+      const result = await ctx.call<{ chats: ChatSummary[] }>("chats-list");
       if (signal.aborted) return;
       chats = [...result.chats].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
       renderSelect();
@@ -131,7 +131,7 @@ export function mountActivityPanel(
     scanButton.disabled = true;
     status.textContent = "Scanning…";
     try {
-      const result = await ctx.call<ActivityReport>("activity/scan", { chatId });
+      const result = await ctx.call<ActivityReport>("activity-scan", { chatId });
       if (signal.aborted || sequence !== scanSequence) return;
       report = result;
       renderResults();
