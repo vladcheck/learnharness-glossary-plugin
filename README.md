@@ -13,6 +13,16 @@ export, and see which terms are active in a chat.
 - No hot reload in the app: after code changes, rebuild (`npm run build`) and
   restart LearnHarness. Build output `dist/` is what gets installed as
   `<pluginsDir>/glossary/dist/`.
+- Install from an outside workspace: `npm run install:local -- "<pluginsDir>"`
+  (stages `dist/` atomically, preserves the sibling `data/`). Enable in
+  Settings → Community plugins.
+- **Restart after enabling a fresh install.** Backend activation is once per
+  server, so a plugin enabled while the app is already running has no backend
+  yet — tab calls then fail with "Invalid plugin operation id or handler"
+  until the next app restart. Frontend code changes also need a window refresh.
+- First Activity scan downloads the embedding model (~150 MB, multilingual
+  MiniLM, ONNX quantized) into the plugin's data dir; runs fully offline after.
+  Rare stalled HuggingFace fetches can be recovered by re-running the scan.
 
 ## Commands
 
