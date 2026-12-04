@@ -16,21 +16,24 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run fmt:check
-      - run: npm run typecheck
-      - run: npm run build
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run lint
+      - run: pnpm run fmt:check
+      - run: pnpm run typecheck
+      - run: pnpm run build
       - name: Restore embedding-model cache
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/cache@v4
         with:
           path: .smoke-data
-          key: lh-smoke-model-${{ hashFiles('package-lock.json') }}
+          key: lh-smoke-model-${{ hashFiles('pnpm-lock.yaml') }}
       - name: Backend smoke (main only)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: node scripts/smoke-backend.mjs
