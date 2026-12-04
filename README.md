@@ -44,6 +44,10 @@ npm run typecheck  # tsc --noEmit
   `CHANGELOG.md`, and the release workflow builds `dist/`, syncs
   `manifest.json`'s version from `package.json`, zips `glossary/`, and
   publishes GitHub Release `v<version>` with the zip attached.
+- **CI/infra-only PRs carry no changeset** — no changeset means no version
+  bump and no release; end users don't see CI churn. Without a changeset the
+  release workflow no-ops (`release.mjs` skips if the current version's
+  release already exists).
 - Local cut of the current checkout: `npm run release`
   (`RELEASE_DRY_RUN=1` stages the zip without tagging or publishing).
 
