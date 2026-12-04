@@ -151,6 +151,21 @@ export async function activate(ctx: PluginFrontendContext): Promise<PluginCleanu
   });
   subscriptions.push(unregisterAction, unregisterPlacement);
 
+  const glossaryIcon =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Zm0 0a2 2 0 0 0 2 2h13"/><path d="M9 7h7"/></svg>';
+  const unregisterOpenAction = ctx.registerAction({
+    id: "glossary-open",
+    name: "Glossary",
+    icon: glossaryIcon,
+    run: () => ctx.app.openView("glossary-view"),
+  });
+  const unregisterOpenPlacement = ctx.placeAction({
+    id: "glossary-open-sidebar",
+    actionId: "glossary-open",
+    location: "sidebar",
+  });
+  subscriptions.push(unregisterOpenAction, unregisterOpenPlacement);
+
   try {
     await refreshSettings();
   } catch (error) {
