@@ -56,7 +56,12 @@ for (const result of [frontend, backend]) {
   }
 }
 
-fs.copyFileSync(path.join(root, "manifest.json"), path.join(output, "manifest.json"));
+// manifest version follows package.json — changesets bumps the package, the
+// build syncs the plugin manifest so there is one source of truth.
+const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
+const { version } = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+manifest.version = version;
+fs.writeFileSync(path.join(output, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
 fs.copyFileSync(path.join(root, "src/styles.css"), path.join(output, "styles.css"));
 
 console.log(`Built glossary plugin into ${output}`);

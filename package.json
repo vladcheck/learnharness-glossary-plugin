@@ -7,9 +7,11 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit",
-    "install:local": "node tools/install-plugin-local.mjs"
+    "install:local": "node tools/install-plugin-local.mjs",
+    "release": "node scripts/release.mjs"
   },
   "devDependencies": {
+    "@changesets/cli": "^2.29.0",
     "@types/node": "^22",
     "esbuild": "^0.25",
     "typescript": "^5.7"

@@ -32,6 +32,21 @@ npm run build      # esbuild: src/main.ts -> dist/main.js, src/backend.ts -> dis
 npm run typecheck  # tsc --noEmit
 ```
 
+## CI & releases
+
+- **CI** (`.github/workflows/ci.yml`): typecheck + build on every push/PR; the
+  backend smoke runs on pushes to `main`, with the ~150 MB embedding model
+  cached between runs (cache key follows the lockfile).
+- **Releases** (`.github/workflows/release.yml`): [changesets](https://github.com/changesets/changesets).
+  PRs that change user-facing behavior carry a changeset file (`.changeset/*.md`)
+  declaring the bump level. On merge to `main`, the changesets bot opens a
+  **Version Packages** PR; merging it bumps `package.json`, writes
+  `CHANGELOG.md`, and the release workflow builds `dist/`, syncs
+  `manifest.json`'s version from `package.json`, zips `glossary/`, and
+  publishes GitHub Release `v<version>` with the zip attached.
+- Local cut of the current checkout: `npm run release`
+  (`RELEASE_DRY_RUN=1` stages the zip without tagging or publishing).
+
 ## Storage (backend)
 
 Under `ctx.dataDirectory`: `terms.json` (versioned term list), `cache/<chatId>.json`
