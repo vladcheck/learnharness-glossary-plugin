@@ -6,7 +6,7 @@
  * components never import from the server band).
  */
 import type { ThinkingLevel } from "@earendil-works/pi-agent-core";
-import type { BackgroundModelRole, ModelSlotName, ModelSlot } from "../settings.ts";
+import type { BackgroundModelRole, ModelSlot, ModelSlotName } from "../settings.ts";
 /** One picker row: everything the UI shows about a model, projected from
  *  pi-ai's catalog. Costs are USD per 1M tokens (the same catalog, the same
  *  units as Pi's server-side pricing calculator). */

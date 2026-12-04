@@ -42,15 +42,20 @@ export function clampThreshold(value: number): number {
 
 /** Stored/partial settings merged over the defaults, threshold clamped. */
 export function mergeSettings(stored: unknown): PluginSettings {
-  const partial = (typeof stored === "object" && stored !== null ? stored : {}) as Record<string, unknown>;
-  const threshold = typeof partial.threshold === "number" && Number.isFinite(partial.threshold)
-    ? partial.threshold
-    : DEFAULT_SETTINGS.threshold;
+  const partial = (typeof stored === "object" && stored !== null ? stored : {}) as Record<
+      string,
+      unknown
+    >,
+    threshold =
+      typeof partial.threshold === "number" && Number.isFinite(partial.threshold)
+        ? partial.threshold
+        : DEFAULT_SETTINGS.threshold;
   return {
+    autoScanOpenChat:
+      typeof partial.autoScanOpenChat === "boolean"
+        ? partial.autoScanOpenChat
+        : DEFAULT_SETTINGS.autoScanOpenChat,
     threshold: clampThreshold(threshold),
-    autoScanOpenChat: typeof partial.autoScanOpenChat === "boolean"
-      ? partial.autoScanOpenChat
-      : DEFAULT_SETTINGS.autoScanOpenChat,
   };
 }
 
@@ -84,7 +89,9 @@ export class GlossaryStore {
       this.refuseNewer(raw, label);
       return raw;
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+        throw error;
+      }
       return null;
     }
   }
@@ -105,7 +112,7 @@ export class GlossaryStore {
   }
 
   saveTerms(terms: TermRecord[]): void {
-    this.writeJson(this.termsFile, { version: FORMAT_VERSION, terms });
+    this.writeJson(this.termsFile, { terms, version: FORMAT_VERSION });
   }
 
   // -- settings --
@@ -116,19 +123,23 @@ export class GlossaryStore {
   }
 
   saveSettings(settings: PluginSettings): void {
-    this.writeJson(this.settingsFile, { version: FORMAT_VERSION, settings });
+    this.writeJson(this.settingsFile, { settings, version: FORMAT_VERSION });
   }
 
   // -- per-chat window-embedding cache --
 
   private cacheFile(chatId: string): string {
-    // chatId arrives from RPC; keep it from escaping the cache directory.
-    const name = /^[\w.-]+$/.test(chatId) ? chatId : createHash("sha256").update(chatId).digest("hex");
+    // ChatId arrives from RPC; keep it from escaping the cache directory.
+    const name = /^[\w.-]+$/.test(chatId)
+      ? chatId
+      : createHash("sha256").update(chatId).digest("hex");
     return path.join(this.dataDirectory, "cache", `${name}.json`);
   }
 
   loadCache(chatId: string): ChatCache | null {
-    const raw = this.readJson(this.cacheFile(chatId), "cache entry") as (ChatCache & { chatId?: string }) | null;
+    const raw = this.readJson(this.cacheFile(chatId), "cache entry") as
+      | (ChatCache & { chatId?: string })
+      | null;
     return raw && raw.chatId === chatId && Array.isArray(raw.entries) ? raw : null;
   }
 

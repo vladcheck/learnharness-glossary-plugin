@@ -121,22 +121,22 @@ export interface GraphNode {
     /** Every (chat, message) point where this proposition came up. */
     provenance: ProvenancePoint[];
 }
-/** sessions.jsonl line — the emission checkpoint for one chat (which chats
+/** Sessions.jsonl line — the emission checkpoint for one chat (which chats
  *  have been folded, and through which updatedAt — never fold twice). */
 export interface SessionCheckpoint {
     chatId: string;
     /** The chat record's `updatedAt` at the time of the fold. */
     foldedAt: string;
 }
-/** coverage.jsonl entry marking one extracted message by its extraction-view
+/** Coverage.jsonl entry marking one extracted message by its extraction-view
  * fingerprint. Uncovered content is derived by comparing current fingerprints;
  * an answer changing a question's view reopens only that message. Chat
  * extraction records message coverage; notes imports use source checkpoints. */
 export interface CoverageEntry {
     chatId: string;
-    /** sha256 of the message's view lines — "covered" means exactly this. */
+    /** Sha256 of the message's view lines — "covered" means exactly this. */
     fp: string;
-    /** chars/4 estimate of the message's view — display + budgeting. */
+    /** Chars/4 estimate of the message's view — display + budgeting. */
     tokens: number;
     /** ISO — when this message's last extraction run merged. */
     foldedAt: string;
@@ -247,7 +247,7 @@ export interface Cluster {
     /** The labeling record id when claimed; unlabeled clusters still
      * appear (hull, no name) with a member-hash id. */
     id: string;
-    /** null until the naming call has minted/claimed a labeling. */
+    /** Null until the naming call has minted/claimed a labeling. */
     label: string | null;
     /** Node ids, sorted. Hull + centroid are renderer concerns. */
     members: string[];
@@ -271,22 +271,22 @@ export interface GraphSnapshot {
     logicalEdges: GraphEdge[];
     /** Derived junction linkage for each live multi-premise chain. Layout uses
      * premise/conclusion rows to position its implication node between them. */
-    impLinks: Array<{
+    impLinks: {
         id: string;
         premises: string[];
         conclusion: string;
-    }>;
+    }[];
     /** The STORED reasoning chains (merged by (premises, conclusion) at
      *  read): the chain table's and the practice pipeline's input — they
      * read the truth, never the derived fan-out. */
     chains: GraphChain[];
-    /** chatId → title, for every chat that touched the graph. */
+    /** ChatId → title, for every chat that touched the graph. */
     sessions: Record<string, string>;
-    /** srcId → file path, for every IMPORTED NOTES file that touched the
+    /** SrcId → file path, for every IMPORTED NOTES file that touched the
      *  graph (the format-agnostic front door): a static provenance entry —
      *  the detail card shows the path as plain text, not a link. */
     fileSources: Record<string, string>;
-    /** nodeId → chatIds that touched the node (click-through provenance). */
+    /** NodeId → chatIds that touched the node (click-through provenance). */
     nodeSessions: Record<string, string[]>;
     /** Birth-session communities (core/session-clusters.ts: each
      * proposition joins the cluster of the session that birthed it —

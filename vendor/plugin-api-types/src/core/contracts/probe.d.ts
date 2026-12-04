@@ -12,7 +12,8 @@
  * The assessment groups the evidence by dependency strand, with a
  * free-form account of the learner's understanding for each.
  */
-import { Type, type Static } from "typebox";
+import type { Type} from "typebox";
+import { type Static } from "typebox";
 /** One dependency strand the planned lesson will rest on. */
 export interface ProbeStrand {
     /** Name/description of the strand (e.g. "the derivative as a limit"). */
@@ -26,7 +27,7 @@ export interface ProbeAssessment {
     /** Optional overall synthesis: the learner's apparent goal and edge. */
     summary?: string;
 }
-/** probe_done tool input (the assessment the prober authors). */
+/** Probe_done tool input (the assessment the prober authors). */
 export interface ProbeDoneInput {
     assessment: ProbeAssessment;
 }
@@ -43,7 +44,7 @@ export declare const probeDoneInputSchema: Type.TObject<{
  *  declaration and ProbeDoneInput can never drift apart — this only compiles
  *  when the schema's static shape IS the interface. */
 export declare const probeDoneSchemaLock: (v: Static<typeof probeDoneInputSchema>) => ProbeDoneInput;
-/** probe_done tool output. */
+/** Probe_done tool output. */
 export interface ProbeDoneResult {
     ok: boolean;
     /** Refusal reason when ok === false (open question, already concluded). */

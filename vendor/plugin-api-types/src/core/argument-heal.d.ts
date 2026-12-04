@@ -25,12 +25,12 @@
  */
 /** One property schema of a TypeBox object (the shapes this fork emits:
  * literal unions carry anyOf[{const}], scalars carry type). */
-type PropSchema = {
+interface PropSchema {
     type?: string;
     const?: unknown;
     anyOf?: PropSchema[];
-};
+}
 export declare function healEncodedArguments(args: unknown, schema: {
     properties?: Record<string, PropSchema>;
 }): unknown;
-export {};
+

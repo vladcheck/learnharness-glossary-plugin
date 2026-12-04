@@ -33,18 +33,18 @@
  * model can continue mid-thought.
  */
 import type { PlanTree } from "./contracts/plan.ts";
-import type { LhMessage, LhMarkerMessage } from "./native-messages.ts";
+import type { LhMarkerMessage, LhMessage } from "./native-messages.ts";
 import type { AgentMessage } from "@earendil-works/pi-agent-core";
 import type { Api, Model } from "@earendil-works/pi-ai";
 /** Kept-recent tail budget (pi's default, owner-approved 2026-10-05):
  * ~20k tokens of verbatim recent transcript always ride after the
  * summary — recency is cheap insurance against summary loss. */
-export declare const KEEP_RECENT_TOKENS = 20000;
+export declare const KEEP_RECENT_TOKENS = 20_000;
 /** The reserve subtracted from the model's contextWindow when the window
  * (not the user's threshold) is the binding constraint (pi's default). */
-export declare const COMPACTION_RESERVE_TOKENS = 16384;
+export declare const COMPACTION_RESERVE_TOKENS = 16_384;
 /** Factory default for the settings threshold (owner ruling: 150k). */
-export declare const DEFAULT_COMPACTION_THRESHOLD_TOKENS = 150000;
+export declare const DEFAULT_COMPACTION_THRESHOLD_TOKENS = 150_000;
 /** Context tokens from a provider-reported usage block — the most honest
  * measure of "what the last request actually carried." Mirrors pi's
  * calculateContextTokens. */
@@ -77,7 +77,7 @@ export interface ContextTokenEstimate {
     tokens: number;
     /** Provider-reported tokens from the usage anchor (0 when unanchored). */
     usageTokens: number;
-    /** chars/4-estimated tokens after the anchor (or everything, unanchored),
+    /** Chars/4-estimated tokens after the anchor (or everything, unanchored),
      *  with an optional reasoning floor when a model is supplied. */
     trailingTokens: number;
     /** Index of the usage anchor, or null (diagnostics). */
@@ -110,7 +110,7 @@ export interface CompactionDetails {
     /** The estimated context tokens that triggered this compaction
      * (provenance for the divider's tooltip/dialog). */
     tokensBefore: number;
-    /** provider:id of the model that wrote the summary (the session's
+    /** Provider:id of the model that wrote the summary (the session's
      * own model — owner ruling; provenance, never a routing input). */
     model?: string;
     /** ISO timestamp of the compaction moment. */

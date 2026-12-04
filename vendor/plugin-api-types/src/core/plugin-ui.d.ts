@@ -253,4 +253,4 @@ export interface PluginUi {
      * covered bodies stay mounted, with host-owned stacking/interaction/focus. */
     openSurface(target: PluginSurfaceTarget, props: PluginSurfaceProps, options: PluginWidgetOptions): PluginWidgetHandle<PluginSurfaceProps>;
 }
-export {};
+

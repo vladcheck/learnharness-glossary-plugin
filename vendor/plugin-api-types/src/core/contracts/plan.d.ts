@@ -31,13 +31,13 @@ export type PlanNodeStatus = "current" | "visited" | "upcoming";
 /** Minimal structural message slice — anything with typed parts (mirrors
  * phases.ts: pure, no runtime deps, safe on server, client, and in tests). */
 interface PartsCarrier {
-    parts: Array<{
+    parts: {
         type: string;
         state?: string;
         input?: unknown;
         output?: unknown;
         pluginQuestion?: unknown;
-    }>;
+    }[];
 }
 export interface DerivedPlanStatuses {
     /** The node the most recent tagged quiz call is about; null before any. */
@@ -72,4 +72,4 @@ import type { LhMessage } from "../native-messages.ts";
 /** The same derivation over the NATIVE record: quiz CALLS only (any state —
  *  a dangling call still moves position; results feed nothing). */
 export declare function derivePlanStatusesLh(tree: PlanTree, messages: readonly LhMessage[]): DerivedPlanStatuses;
-export {};
+

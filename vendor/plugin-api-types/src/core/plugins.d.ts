@@ -4,9 +4,9 @@
 import type { AssistantMessage, AssistantMessageEvent, Context, SimpleStreamOptions, ToolResultMessage } from "@earendil-works/pi-ai";
 import type { AgentTool } from "@earendil-works/pi-agent-core";
 import type { TSchema } from "typebox";
-import type { ChatRecord, ChatListItem } from "./contracts/chat.ts";
+import type { ChatListItem, ChatRecord } from "./contracts/chat.ts";
 import type { ModelCatalogResponse } from "./contracts/models.ts";
-import type { GraphSnapshot, GraphNode, GraphChain, SessionCheckpoint, CoverageEntry, NotesSource, Position } from "./contracts.ts";
+import type { CoverageEntry, GraphChain, GraphNode, GraphSnapshot, NotesSource, Position, SessionCheckpoint } from "./contracts.ts";
 export type { ChatRecord, ChatListItem } from "./contracts/chat.ts";
 export type { ModelCatalogResponse } from "./contracts/models.ts";
 export type { GraphSnapshot, GraphNode, GraphChain, SessionCheckpoint, CoverageEntry, NotesSource, Position } from "./contracts.ts";
@@ -16,7 +16,7 @@ import type { PluginBackgroundMeta, PluginBackgroundTool, PluginWorkerService } 
 export type * from "./plugin-workers.ts";
 import type { PluginQuestionRenderer, PluginQuestionTypeDefinition } from "./plugin-questions.ts";
 export type * from "./plugin-questions.ts";
-import type { PluginProblemTypeDefinition, PluginProblemRenderer } from "./plugin-problems.ts";
+import type { PluginProblemRenderer, PluginProblemTypeDefinition } from "./plugin-problems.ts";
 export type * from "./plugin-problems.ts";
 import type { PluginSubmissionInterceptor } from "./plugin-submissions.ts";
 export type * from "./plugin-submissions.ts";

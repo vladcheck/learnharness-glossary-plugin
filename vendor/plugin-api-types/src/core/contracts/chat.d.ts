@@ -61,7 +61,7 @@ export interface ChatSettings {
         provider: string;
         id: string;
     };
-    /** pi thinking level — must be in the chosen model's supported list
+    /** Pi thinking level — must be in the chosen model's supported list
      *  (getSupportedThinkingLevels; enforced by the settings route). */
     thinkingLevel?: ThinkingLevel;
 }
@@ -98,7 +98,7 @@ export interface ExtractionRunUsage {
 export interface SideChatAnchor {
     /** The native assistant message carrying the prose. */
     messageId: string;
-    /** projectView's text-part identity (`<messageId>-t<n>`). */
+    /** ProjectView's text-part identity (`<messageId>-t<n>`). */
     partId: string;
     /** 0-based block index inside that part's rendered markdown. */
     blockIndex: number;
@@ -113,7 +113,7 @@ export interface SideChatMessage {
     role: "user" | "assistant";
     /** The learner's question, or the side answer (markdown). */
     text: string;
-    /** user only: the passages the learner attached to this question. */
+    /** User only: the passages the learner attached to this question. */
     quotes?: string[];
     /** Matching canonical Tutor quote links retain each passage's actual
      * native source and exact-text selector, independent of segment identity.
@@ -121,15 +121,15 @@ export interface SideChatMessage {
     quoteCitations?: string[];
     /** ISO time the message was saved. */
     at: string;
-    /** assistant only: provider-qualified model ("provider:id"). */
+    /** Assistant only: provider-qualified model ("provider:id"). */
     model?: string;
     /** Idempotency identity of the ask/retry producing this reply. */
     requestId?: string;
-    /** assistant only: the learner stopped the answer; `text` is partial. */
+    /** Assistant only: the learner stopped the answer; `text` is partial. */
     stopped?: boolean;
     /** Delivery snapshot only: this reply was still generating at capture. */
     pending?: boolean;
-    /** assistant only: the call failed; `text` is whatever arrived. */
+    /** Assistant only: the call failed; `text` is whatever arrived. */
     error?: string;
 }
 /** One side thread per explanation and associated question, displayed in
@@ -246,15 +246,15 @@ export interface PlanBlockData {
     current: string | null;
     /** All nodes of the authored tree. Statuses are the snapshot's,
      * derived at emission time — the block never re-derives at render. */
-    nodes: Array<{
+    nodes: {
         id: string;
         title: string;
         status: PlanNodeStatus;
-    }>;
-    edges: Array<{
+    }[];
+    edges: {
         from: string;
         to: string;
-    }>;
+    }[];
 }
 /** Saved-session summary with a message count instead of full history.
  * Phase and pending-input flags derive from native transcript events.
@@ -306,7 +306,7 @@ export interface ShowImageDetails {
     height: number;
 }
 /**
- * components/chat.tsx renders any tool part it doesn't specially handle via
+ * Components/chat.tsx renders any tool part it doesn't specially handle via
  * components/artifacts/index.ts's registry, keyed by tool name ("research",
  * "demo", "visual", …). Workers add renderers there — chat.tsx is off-limits
  * to artifact work. Renderer receives the raw tool part; it typically renders

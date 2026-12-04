@@ -62,11 +62,11 @@ export type PluginSubmission = {
     readonly thinking: PluginSubmissionContent;
     readonly readingThinking: PluginSubmissionContent;
 };
-type SubmissionTargetBase = {
+interface SubmissionTargetBase {
     readonly sessionId: string;
     readonly sessionKind: "teaching" | "practice";
     readonly surfaceTarget: PluginSurfaceTarget;
-};
+}
 export type PluginSubmissionTarget = SubmissionTargetBase & ({
     readonly type: "text";
     readonly channels: readonly ["content"];
@@ -134,4 +134,4 @@ export declare function comparePluginSubmissionInterceptors(left: {
 export declare function copyPluginSubmissionTarget(target: PluginSubmissionTarget): PluginSubmissionTarget;
 /** Current native history is host-owned and may contain explicit undefined fields. */
 export declare function copyPluginSubmissionHistory(messages: readonly LhMessage[]): PluginSubmissionContext["messages"];
-export {};
+
