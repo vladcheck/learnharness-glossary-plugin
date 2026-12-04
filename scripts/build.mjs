@@ -3,11 +3,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 
-const root = fileURLToPath(new URL("../", import.meta.url));
-const output = path.join(root, "dist");
+const root = fileURLToPath(new URL("../", import.meta.url)),
+  output = path.join(root, "dist");
 
 // Build cleanup removes only the generated dist/; never touch sibling data/ or
-// a symlinked dist root (plugin-authoring guide, package-and-installation).
+// A symlinked dist root (plugin-authoring guide, package-and-installation).
 try {
   if (fs.lstatSync(output).isSymbolicLink()) {
     throw new Error("Refusing to build into a symlinked dist directory.");
@@ -16,50 +16,54 @@ try {
     fs.lstatSync(path.join(output, "data"));
     throw new Error("Refusing to build over misplaced dist/data; preserve it outside dist first.");
   } catch (error) {
-    if (error.code !== "ENOENT") throw error;
+    if (error.code !== "ENOENT") {
+      throw error;
+    }
   }
 } catch (error) {
-  if (error.code !== "ENOENT") throw error;
+  if (error.code !== "ENOENT") {
+    throw error;
+  }
 }
-fs.rmSync(output, { recursive: true, force: true });
+fs.rmSync(output, { force: true, recursive: true });
 fs.mkdirSync(output, { recursive: true });
 
 const common = {
-  absWorkingDir: root,
-  bundle: true,
-  target: "es2022",
-  sourcemap: false,
-  minify: false,
-  metafile: true,
-  logLevel: "warning",
-};
-
-const frontend = await build({
-  ...common,
-  entryPoints: ["src/main.ts"],
-  outfile: path.join(output, "main.js"),
-  format: "esm",
-  platform: "browser",
-});
-
-const backend = await build({
-  ...common,
-  entryPoints: ["src/backend.ts"],
-  outfile: path.join(output, "backend.cjs"),
-  format: "cjs",
-  platform: "node",
-});
+    absWorkingDir: root,
+    bundle: true,
+    logLevel: "warning",
+    metafile: true,
+    minify: false,
+    sourcemap: false,
+    target: "es2022",
+  },
+  frontend = await build({
+    ...common,
+    entryPoints: ["src/main.ts"],
+    format: "esm",
+    outfile: path.join(output, "main.js"),
+    platform: "browser",
+  }),
+  backend = await build({
+    ...common,
+    entryPoints: ["src/backend.ts"],
+    format: "cjs",
+    outfile: path.join(output, "backend.cjs"),
+    platform: "node",
+  });
 
 for (const result of [frontend, backend]) {
   for (const input of Object.keys(result.metafile.inputs)) {
-    if (!input.startsWith("src/")) throw new Error(`Unexpected runtime input: ${input}`);
+    if (!input.startsWith("src/")) {
+      throw new Error(`Unexpected runtime input: ${input}`);
+    }
   }
 }
 
-// manifest version follows package.json — changesets bumps the package, the
-// build syncs the plugin manifest so there is one source of truth.
-const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
-const { version } = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+// Manifest version follows package.json — changesets bumps the package, the
+// Build syncs the plugin manifest so there is one source of truth.
+const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8")),
+  { version } = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
 manifest.version = version;
 fs.writeFileSync(path.join(output, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
 fs.copyFileSync(path.join(root, "src/styles.css"), path.join(output, "styles.css"));

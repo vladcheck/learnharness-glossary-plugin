@@ -3,7 +3,7 @@ import type { LhMessage } from "./native-messages.ts";
 import type { LhViewMessage } from "./view.ts";
 import type { Phase3 } from "./phases.ts";
 import type { PluginActionContext } from "./plugins.ts";
-import type { PluginSubmissionTarget, PluginSubmissionOccurrence } from "./plugin-submissions.ts";
+import type { PluginSubmissionOccurrence, PluginSubmissionTarget } from "./plugin-submissions.ts";
 import type { PluginQuestionInput } from "./plugin-questions.ts";
 import type { PluginProblemInput } from "./plugin-problems.ts";
 type Immutable<T> = T extends (...args: never[]) => unknown ? T : T extends object ? {
@@ -106,4 +106,4 @@ export declare function createPluginSessionActionContext(base: Omit<Extract<Plug
     surface: "session";
     placement: "top-bar";
 }>;
-export {};
+

@@ -7,9 +7,9 @@
  */
 interface UIMessage {
     role?: string;
-    parts: Array<Record<string, unknown> & {
+    parts: (Record<string, unknown> & {
         type: string;
-    }>;
+    })[];
 }
 /**
  * The pending-question gate: an unanswered QUESTION tool part (quiz/ask)
@@ -97,4 +97,4 @@ export declare function findPendingToolCall(messages: UIMessage[], authority?: s
  *  part renders in the dock, never a live card. */
 export declare function toolActivityLabel(tool: string): string;
 export declare function streamingToolActivity(messages: UIMessage[]): string | null;
-export {};
+

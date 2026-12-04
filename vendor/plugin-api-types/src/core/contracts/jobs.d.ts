@@ -8,7 +8,7 @@
  */
 import type { CallUsage } from "./chat.ts";
 import type { PluginBackgroundResult } from "../plugin-workers.ts";
-import type { LhMessage, LhMarkerMessage } from "../native-messages.ts";
+import type { LhMarkerMessage, LhMessage } from "../native-messages.ts";
 export type BuiltinJobKind = "research" | "demo" | "visual" | "pdf";
 export type JobKind = BuiltinJobKind | "plugin";
 export declare function isBuiltinJobKind(kind: JobKind): kind is BuiltinJobKind;
@@ -93,7 +93,7 @@ export interface UsageStepLike {
         reasoningTokens?: number;
     } | undefined;
 }
-/** pi-ai's Usage shape (input/output/cacheRead/cacheWrite/reasoning?) →
+/** Pi-ai's Usage shape (input/output/cacheRead/cacheWrite/reasoning?) →
  * UsageStepLike. Structural — no pi import here; the engine band maps at
  * its boundaries. */
 export declare function piUsageToStep(usage: {

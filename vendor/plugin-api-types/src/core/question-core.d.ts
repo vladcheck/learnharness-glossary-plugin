@@ -1,5 +1,5 @@
 /**
- * question-core — the question contract + pure grading logic. No framework
+ * Question-core — the question contract + pure grading logic. No framework
  * imports, no UI: everything here is deterministic and unit-testable.
  *
  * The TypeBox schemas below are the tool INPUT contracts (agent/tools
@@ -16,7 +16,8 @@
  * Because the pending question IS a persisted message part, a session can be
  * exited and resumed mid-question for free.
  */
-import { Type, type Static } from "typebox";
+import type { Type} from "typebox";
+import { type Static } from "typebox";
 import type { PluginSubmissionImages } from "./plugin-submissions.ts";
 export interface QuizOption {
     label: string;
@@ -30,18 +31,18 @@ export interface QuizOption {
  *  the dock must coerce again). Returns the input untouched when it isn't
  *  a parseable array — validation then reports honestly. */
 export declare function parseOptionsIfString<T>(options: string | T[] | undefined): unknown;
-/** ask options: the shared sanity, nothing more (ask is not graded). */
-export declare function askOptionProblems(options: Array<{
+/** Ask options: the shared sanity, nothing more (ask is not graded). */
+export declare function askOptionProblems(options: {
     label: string;
     value?: string;
-}>): string[];
+}[]): string[];
 /** The full quiz authoring contract: option sanity + correctAnswer must be
  *  gradeable. Empty result = a quiz the dock can arm and grade faithfully. */
 export declare function quizInputProblems(input: {
-    options: Array<{
+    options: {
         label: string;
         value?: string;
-    }>;
+    }[];
     correctAnswer: string | string[];
     multiSelect?: boolean;
 }): string[];
@@ -210,7 +211,7 @@ export type OptionOrder = Record<string, number>;
 export interface QuestionData {
     id: string;
     kind: QuestionKind;
-    /** quiz only (teach phase, owner 2026-10-03): the question's role in
+    /** Quiz only (teach phase, owner 2026-10-03): the question's role in
      *  the cycle — predict (before the teaching, never collapsed) or check
      *  (after it, behind the reveal). Absent on probe quizzes and old
      *  records — everything check-shaped. */
@@ -236,7 +237,7 @@ export interface QuestionAnswerData {
      *  visible in the transcript. Absent on pre-rename records: they
      *  keep the kind-based labels. */
     tool?: string;
-    /** quiz only (teach phase): the role snapshot for rendering (a
+    /** Quiz only (teach phase): the role snapshot for rendering (a
      *  prediction tucks its explanation) and later calibration splits.
      *  Absent on old records and probe answers. */
     questionType?: QuizQuestionType;
@@ -331,15 +332,15 @@ export declare function toggleOption(mode: SelectMode, sel: DockSelection, idx: 
  * nothing.
  */
 export declare function toggleOther(mode: SelectMode, sel: DockSelection): DockSelection;
-type RawOptions = string | Array<{
+type RawOptions = string | {
     label: string;
     value?: string;
     description?: string;
-}> | undefined;
+}[] | undefined;
 export declare function normalizeOptions(options: RawOptions): QuizOption[];
 /** Fisher-Yates over a copy. correctAnswer is keyed by value, so display
  *  order can be shuffled safely before resolving indices. */
-/** mulberry32 seeded by a string — deterministic shuffle for hydration-safe rendering. */
+/** Mulberry32 seeded by a string — deterministic shuffle for hydration-safe rendering. */
 export declare function seededRandom(seed: string): () => number;
 /**
  * Fisher–Yates with an injectable RNG. Pass `seededRandom(toolCallId)` in
@@ -397,4 +398,4 @@ export declare function buildAnswer(qd: QuestionData, req: AnswerRequest, tool?:
  *  answer. */
 export declare function dismissedAnswer(kind: QuestionKind, questionText: string): QuestionAnswerData;
 export declare function compactAnswerForModel(ad: QuestionAnswerData): Record<string, unknown>;
-export {};
+

@@ -19,13 +19,13 @@ export type Phase3 = "probe" | "plan" | "teach";
  * calls) an output.
  */
 export interface PhaseMessage {
-    parts: ReadonlyArray<{
+    parts: readonly {
         type: string;
         state?: string;
         input?: unknown;
         output?: unknown;
         pluginQuestion?: unknown;
-    }>;
+    }[];
 }
 /** The phase at `upToIndex` (inclusive; default: the last message). */
 export declare function phaseAt3(messages: readonly PhaseMessage[], upToIndex?: number): Phase3;

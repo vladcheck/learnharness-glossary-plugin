@@ -16,27 +16,25 @@ interface SnowballModule {
 }
 
 // CommonJS runtime require kept opaque to esbuild: the build guard only
-// accepts src/ inputs, so runtime dependencies must stay in node_modules and
-// resolve from the installed plugin's dependencies.
-const requireRuntime = createRequire(__filename);
-const snowball = requireRuntime("snowball-stemmers") as SnowballModule;
-
-const stemmers = new Map<string, SnowballStemmer>();
-const stemmerFor = (language: string): SnowballStemmer => {
-  let stemmer = stemmers.get(language);
-  if (!stemmer) {
-    stemmer = snowball.newStemmer(language);
-    stemmers.set(language, stemmer);
-  }
-  return stemmer;
-};
-
-/**
- * Stem one word with its language's algorithm: Cyrillic words use the
- * russian snowball, everything else the english one.
- */
-const stemWord = (word: string): string =>
-  stemmerFor(/[\u0400-\u04FF]/.test(word) ? "russian" : "english").stem(word);
+// Accepts src/ inputs, so runtime dependencies must stay in node_modules and
+// Resolve from the installed plugin's dependencies.
+const requireRuntime = createRequire(__filename),
+  snowball = requireRuntime("snowball-stemmers") as SnowballModule,
+  stemmers = new Map<string, SnowballStemmer>(),
+  stemmerFor = (language: string): SnowballStemmer => {
+    let stemmer = stemmers.get(language);
+    if (!stemmer) {
+      stemmer = snowball.newStemmer(language);
+      stemmers.set(language, stemmer);
+    }
+    return stemmer;
+  },
+  /**
+   * Stem one word with its language's algorithm: Cyrillic words use the
+   * russian snowball, everything else the english one.
+   */
+  stemWord = (word: string): string =>
+    stemmerFor(/[\u0400-\u04FF]/.test(word) ? "russian" : "english").stem(word);
 
 /** Lowercased words of `text`; token edges are the word boundaries. */
 export function tokenize(text: string): string[] {
@@ -46,7 +44,9 @@ export function tokenize(text: string): string[] {
 /** Stems of every word in `text`, as a set for occurrence tests. */
 export function textStems(text: string): Set<string> {
   const stems = new Set<string>();
-  for (const word of tokenize(text)) stems.add(stemWord(word));
+  for (const word of tokenize(text)) {
+    stems.add(stemWord(word));
+  }
   return stems;
 }
 

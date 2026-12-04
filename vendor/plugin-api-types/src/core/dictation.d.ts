@@ -11,4 +11,4 @@ export declare const DICTATION_LANGUAGES: readonly {
 export declare function isDictationLanguage(value: unknown): value is DictationLanguage;
 /** Only language varies. Keep the owner's tuned streaming parameters. */
 export declare function deepgramListenUrl(language: DictationLanguage): string;
-export {};
+

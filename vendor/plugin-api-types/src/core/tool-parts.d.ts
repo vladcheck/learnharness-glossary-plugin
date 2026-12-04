@@ -26,7 +26,7 @@
  * execute acks, the learner's buildAnswer). A parse failure renders the
  * quiet fallback, never a crash.
  */
-import { type AskToolInput, type QuizToolInput, type ExplainToolInput } from "./question-core.ts";
+import { type AskToolInput, type ExplainToolInput, type QuizToolInput } from "./question-core.ts";
 import { type ProbeDoneInput } from "./contracts/probe.ts";
 import { type PluginQuestionSnapshot } from "./plugin-questions.ts";
 /** View metadata, not model arguments, owns plugin question role/position. */
@@ -70,5 +70,5 @@ export declare function parseExplainInput(input: unknown): ExplainToolInput | un
 /** One display-validity decision for dock authority and recovery. Does not
  * mutate the recorded input or invent missing authoring fields. */
 export declare function parseQuestionInput(tool: string, input: unknown): QuizToolInput | AskToolInput | ExplainToolInput | undefined;
-/** probe_done parse — the core-owned schema the tool itself declares. */
+/** Probe_done parse — the core-owned schema the tool itself declares. */
 export declare function parseProbeDoneInput(input: unknown): ProbeDoneInput | undefined;

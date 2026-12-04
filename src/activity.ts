@@ -1,6 +1,12 @@
 /** Activity panel: per-chat active-term scanning inside the Glossary tab. */
 import type { PluginFrontendContext } from "learnharness-plugin-api";
-import { CHAT_EVENTS, DEFAULT_SETTINGS, EVENTS, type ActivityReport, type PluginSettings } from "./contract.ts";
+import {
+  type ActivityReport,
+  CHAT_EVENTS,
+  DEFAULT_SETTINGS,
+  EVENTS,
+  type PluginSettings,
+} from "./contract.ts";
 import { el, errorText } from "./dialogs.ts";
 
 interface ChatSummary {
@@ -22,22 +28,21 @@ export function mountActivityPanel(
   signal: AbortSignal,
   getSettings: () => PluginSettings | undefined,
 ): ActivityPanel {
-  const section = el("section", undefined, "lh-glossary-activity");
-  const toggle = el("button", undefined, "lh-glossary-activity-toggle");
+  const section = el("section", undefined, "lh-glossary-activity"),
+    toggle = el("button", undefined, "lh-glossary-activity-toggle");
   toggle.type = "button";
-  const body = el("div", undefined, "lh-glossary-activity-body");
-
-  const controls = el("div", undefined, "lh-glossary-activity-controls");
-  const select = document.createElement("select");
+  const body = el("div", undefined, "lh-glossary-activity-body"),
+    controls = el("div", undefined, "lh-glossary-activity-controls"),
+    select = document.createElement("select");
   select.className = "lh-glossary-select";
   select.setAttribute("aria-label", "Chat to scan");
   const scanButton = el("button", "Scan", "lh-glossary-button");
   scanButton.type = "button";
   controls.append(select, scanButton);
 
-  const status = el("div", undefined, "lh-glossary-activity-status");
-  const hint = el("div", undefined, "lh-glossary-activity-hint");
-  const items = el("div", undefined, "lh-glossary-activity-items");
+  const status = el("div", undefined, "lh-glossary-activity-status"),
+    hint = el("div", undefined, "lh-glossary-activity-hint"),
+    items = el("div", undefined, "lh-glossary-activity-items");
   body.append(controls, status, hint, items);
 
   const setCollapsed = (collapsed: boolean): void => {
@@ -51,11 +56,11 @@ export function mountActivityPanel(
   section.append(toggle, body);
   container.append(section);
 
-  let chats: ChatSummary[] = [];
-  let selectedChatId: string | null = null;
-  let report: ActivityReport | null = null;
-  let scanning = false;
-  let scanSequence = 0;
+  let chats: ChatSummary[] = [],
+    selectedChatId: string | null = null,
+    report: ActivityReport | null = null,
+    scanning = false,
+    scanSequence = 0;
 
   function renderHint(): void {
     const min = getSettings()?.threshold ?? DEFAULT_SETTINGS.threshold;
@@ -78,15 +83,23 @@ export function mountActivityPanel(
       status.textContent = "";
       return;
     }
-    const min = getSettings()?.threshold ?? DEFAULT_SETTINGS.threshold;
-    const sorted = [...current.items].sort((a, b) => b.confidence - a.confidence);
+    const min = getSettings()?.threshold ?? DEFAULT_SETTINGS.threshold,
+      sorted = current.items.toSorted((a, b) => b.confidence - a.confidence);
     for (const item of sorted) {
-      const row = el("div", undefined, `lh-glossary-activity-item${item.confidence >= min ? " lh-glossary-active" : ""}`);
+      const row = el(
+        "div",
+        undefined,
+        `lh-glossary-activity-item${item.confidence >= min ? " lh-glossary-active" : ""}`,
+      );
       row.append(el("span", item.form, "lh-glossary-activity-form"));
-      row.append(el("span", `${Math.round(item.confidence * 100)}%`, "lh-glossary-activity-confidence"));
+      row.append(
+        el("span", `${Math.round(item.confidence * 100)}%`, "lh-glossary-activity-confidence"),
+      );
       items.append(row);
     }
-    if (sorted.length === 0) items.append(el("p", "No terms active in this chat.", "lh-glossary-empty"));
+    if (sorted.length === 0) {
+      items.append(el("p", "No terms active in this chat.", "lh-glossary-empty"));
+    }
     const pending = current.pendingMessages > 0 ? ` · ${current.pendingMessages} pending` : "";
     status.textContent = `Scanned ${current.scannedMessages} messages${pending}`;
   }
@@ -114,36 +127,48 @@ export function mountActivityPanel(
   async function loadChats(): Promise<void> {
     try {
       const result = await ctx.call<{ chats: ChatSummary[] }>("chats-list");
-      if (signal.aborted) return;
-      chats = [...result.chats].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+      if (signal.aborted) {
+        return;
+      }
+      chats = result.chats.toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt));
       renderSelect();
     } catch (error) {
-      if (signal.aborted) return;
+      if (signal.aborted) {
+        return;
+      }
       status.textContent = `Could not load chats: ${errorText(error)}`;
     }
   }
 
   async function scan(): Promise<void> {
     const chatId = selectedChatId;
-    if (!chatId || scanning || signal.aborted) return;
+    if (!chatId || scanning || signal.aborted) {
+      return;
+    }
     const sequence = ++scanSequence;
     scanning = true;
     scanButton.disabled = true;
     status.textContent = "Scanning…";
     try {
       const result = await ctx.call<ActivityReport>("activity-scan", { chatId });
-      if (signal.aborted || sequence !== scanSequence) return;
+      if (signal.aborted || sequence !== scanSequence) {
+        return;
+      }
       report = result;
       renderResults();
     } catch (error) {
-      if (signal.aborted || sequence !== scanSequence) return;
+      if (signal.aborted || sequence !== scanSequence) {
+        return;
+      }
       report = null;
       renderResults();
       status.textContent = `Scan failed: ${errorText(error)}`;
     } finally {
       if (sequence === scanSequence) {
         scanning = false;
-        if (!signal.aborted) scanButton.disabled = chats.length === 0;
+        if (!signal.aborted) {
+          scanButton.disabled = chats.length === 0;
+        }
       }
     }
   }
@@ -158,13 +183,20 @@ export function mountActivityPanel(
   const unsubscribes: (() => void)[] = [];
   unsubscribes.push(
     ctx.onNotification((event) => {
-      if (event.topic !== EVENTS.activityChanged) return;
+      if (event.topic !== EVENTS.activityChanged) {
+        return;
+      }
       const data = event.data as { chatId?: unknown } | undefined;
-      if (typeof data?.chatId === "string" && data.chatId === selectedChatId) void scan();
+      if (typeof data?.chatId === "string" && data.chatId === selectedChatId) {
+        void scan();
+      }
     }),
     ctx.onAppEvent((event) => {
       if (event.type === CHAT_EVENTS.settled) {
-        if ((getSettings()?.autoScanOpenChat ?? DEFAULT_SETTINGS.autoScanOpenChat) && event.chatId === selectedChatId) {
+        if (
+          (getSettings()?.autoScanOpenChat ?? DEFAULT_SETTINGS.autoScanOpenChat) &&
+          event.chatId === selectedChatId
+        ) {
           void scan();
         }
       } else if (event.type === CHAT_EVENTS.chatsChanged) {
@@ -175,7 +207,9 @@ export function mountActivityPanel(
   );
 
   function cleanup(): void {
-    for (const off of unsubscribes.splice(0)) off();
+    for (const off of unsubscribes.splice(0)) {
+      off();
+    }
   }
   const onAbort = (): void => cleanup();
   signal.addEventListener("abort", onAbort, { once: true });
@@ -186,11 +220,15 @@ export function mountActivityPanel(
 
   return {
     dispose() {
-      if (!signal.aborted) signal.removeEventListener("abort", onAbort);
+      if (!signal.aborted) {
+        signal.removeEventListener("abort", onAbort);
+      }
       cleanup();
     },
     revalidate() {
-      if (signal.aborted) return;
+      if (signal.aborted) {
+        return;
+      }
       renderHint();
       renderResults();
     },

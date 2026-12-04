@@ -14,8 +14,12 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   className?: string,
 ): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
-  if (text !== undefined) node.textContent = text;
-  if (className) node.className = className;
+  if (text !== undefined) {
+    node.textContent = text;
+  }
+  if (className) {
+    node.className = className;
+  }
   return node;
 }
 
@@ -44,22 +48,19 @@ export function openTermDialog(
   prefill: TermDialogPrefill,
   onSaved?: (term: TermMeta) => void,
 ): void {
-  const content = el("div", undefined, "lh-glossary-dialog");
-
-  const textField = (labelText: string, value: string): HTMLInputElement => {
-    const input = document.createElement("input");
-    input.className = "lh-glossary-input";
-    input.value = value;
-    const label = el("label", undefined, "lh-glossary-field");
-    label.append(el("span", labelText, "lh-glossary-field-label"), input);
-    content.append(label);
-    return input;
-  };
-
-  const formInput = textField("Term", existing?.form ?? prefill.form ?? "");
-  const definitionInput = textField("Definition", existing?.definition ?? prefill.definition ?? "");
-
-  const contextInput = document.createElement("textarea");
+  const content = el("div", undefined, "lh-glossary-dialog"),
+    textField = (labelText: string, value: string): HTMLInputElement => {
+      const input = document.createElement("input");
+      input.className = "lh-glossary-input";
+      input.value = value;
+      const label = el("label", undefined, "lh-glossary-field");
+      label.append(el("span", labelText, "lh-glossary-field-label"), input);
+      content.append(label);
+      return input;
+    },
+    formInput = textField("Term", existing?.form ?? prefill.form ?? ""),
+    definitionInput = textField("Definition", existing?.definition ?? prefill.definition ?? ""),
+    contextInput = document.createElement("textarea");
   contextInput.className = "lh-glossary-input lh-glossary-textarea";
   contextInput.rows = 5;
   contextInput.value = existing?.context ?? prefill.context ?? "";
@@ -74,22 +75,30 @@ export function openTermDialog(
     note.textContent = text;
     note.hidden = false;
   };
-  if (prefill.note) showNote(prefill.note);
+  if (prefill.note) {
+    showNote(prefill.note);
+  }
 
-  const actions = el("div", undefined, "lh-glossary-dialog-actions");
-  const cancel = el("button", "Cancel", "lh-glossary-button");
+  const actions = el("div", undefined, "lh-glossary-dialog-actions"),
+    cancel = el("button", "Cancel", "lh-glossary-button");
   cancel.type = "button";
-  const save = el("button", existing ? "Save changes" : "Add term", "lh-glossary-button lh-glossary-button-primary");
+  const save = el(
+    "button",
+    existing ? "Save changes" : "Add term",
+    "lh-glossary-button lh-glossary-button-primary",
+  );
   save.type = "button";
   actions.append(cancel, save);
   content.append(actions);
 
-  let handle: PluginWidgetHandle<PluginDialogProps> | null = null;
-  let saving = false;
+  let handle: PluginWidgetHandle<PluginDialogProps> | null = null,
+    saving = false;
 
   cancel.addEventListener("click", () => handle?.dispose());
   save.addEventListener("click", () => {
-    if (saving || signal.aborted) return;
+    if (saving || signal.aborted) {
+      return;
+    }
     const form = formInput.value.trim();
     if (!form) {
       showNote("Enter the term.");
@@ -98,9 +107,9 @@ export function openTermDialog(
     }
     const term: TermInput = {
       ...(existing ? { id: existing.id } : {}),
-      form,
-      definition: definitionInput.value.trim(),
       context: contextInput.value,
+      definition: definitionInput.value.trim(),
+      form,
       lessonChatId: existing?.lessonChatId ?? prefill.lessonChatId ?? "",
       lessonTitle: existing?.lessonTitle ?? prefill.lessonTitle ?? "",
       originMessageId: existing ? existing.originMessageId : (prefill.originMessageId ?? null),
@@ -112,17 +121,21 @@ export function openTermDialog(
       .call<{ term: TermMeta }>("terms-upsert", { term })
       .then((result) => {
         handle?.dispose();
-        if (!signal.aborted) onSaved?.(result.term);
+        if (!signal.aborted) {
+          onSaved?.(result.term);
+        }
       })
       .catch((error: unknown) => {
-        if (signal.aborted) return;
+        if (signal.aborted) {
+          return;
+        }
         saving = false;
         save.disabled = false;
         showNote(`Could not save the term: ${errorText(error)}`);
       });
   });
 
-  handle = ctx.ui.openDialog({ title: existing ? "Edit term" : "Add term", content }, { signal });
+  handle = ctx.ui.openDialog({ content, title: existing ? "Edit term" : "Add term" }, { signal });
   formInput.focus();
 }
 
@@ -133,7 +146,9 @@ export interface SelectionPlacement {
   windowText: string;
 }
 
-function viewMessageText(message: { readonly parts: readonly { readonly text?: string }[] }): string {
+function viewMessageText(message: {
+  readonly parts: readonly { readonly text?: string }[];
+}): string {
   return message.parts
     .map((part) => (typeof part.text === "string" ? part.text : ""))
     .filter((text) => text.length > 0)
@@ -141,19 +156,26 @@ function viewMessageText(message: { readonly parts: readonly { readonly text?: s
 }
 
 /** Locate the selection in the snapshot transcript; window = message ±2 neighbors. */
-export function locateSelection(view: PluginSessionViewContext, selection: string): SelectionPlacement | null {
+export function locateSelection(
+  view: PluginSessionViewContext,
+  selection: string,
+): SelectionPlacement | null {
   const needle = selection.trim();
-  if (!needle) return null;
-  const transcript = view.transcript;
+  if (!needle) {
+    return null;
+  }
+  const { transcript } = view;
   const texts = transcript.map(viewMessageText);
   for (let index = 0; index < transcript.length; index += 1) {
-    if (!texts[index].includes(needle)) continue;
-    const from = Math.max(0, index - 2);
-    const to = Math.min(transcript.length, index + 3);
-    const windowText = texts
-      .slice(from, to)
-      .filter((text) => text.length > 0)
-      .join("\n\n");
+    if (!texts[index].includes(needle)) {
+      continue;
+    }
+    const from = Math.max(0, index - 2),
+      to = Math.min(transcript.length, index + 3),
+      windowText = texts
+        .slice(from, to)
+        .filter((text) => text.length > 0)
+        .join("\n\n");
     return { messageId: transcript[index].id, windowText };
   }
   return null;
@@ -163,19 +185,22 @@ export function locateSelection(view: PluginSessionViewContext, selection: strin
  * Session top-bar action body: read the current selection (read-only), locate it
  * in the captured snapshot, and open a prefilled term dialog. Never mutates host DOM.
  */
-export function addSelectionToGlossary(ctx: PluginFrontendContext, view: PluginSessionViewContext): void {
-  const selection = (window.getSelection()?.toString() ?? "").trim();
-  const located = locateSelection(view, selection);
+export function addSelectionToGlossary(
+  ctx: PluginFrontendContext,
+  view: PluginSessionViewContext,
+): void {
+  const selection = (window.getSelection()?.toString() ?? "").trim(),
+    located = locateSelection(view, selection);
   openTermDialog(ctx, ctx.signal, null, {
-    form: selection,
     context: located?.windowText ?? "",
+    form: selection,
     lessonChatId: view.sessionId,
     lessonTitle: view.title,
-    originMessageId: located?.messageId ?? null,
-    originQuote: located ? selection : null,
     note:
       selection && !located
         ? "The selection was not found in the transcript; the context field is empty."
         : undefined,
+    originMessageId: located?.messageId ?? null,
+    originQuote: located ? selection : null,
   });
 }

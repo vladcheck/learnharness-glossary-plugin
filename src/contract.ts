@@ -65,19 +65,19 @@ export interface PluginSettings {
 }
 
 export const DEFAULT_SETTINGS: PluginSettings = {
-  threshold: 0.75,
   autoScanOpenChat: true,
+  threshold: 0.75,
 };
 
 /** Plugin notification topics emitted by the backend. */
 export const EVENTS = {
-  termsChanged: "terms-changed",
   activityChanged: "activity-changed",
   settingsChanged: "settings-changed",
+  termsChanged: "terms-changed",
 } as const;
 
 /** App events (ServerEvent topics) the plugin observes. */
 export const CHAT_EVENTS = {
-  settled: "turn-settled",
   chatsChanged: "chats-changed",
+  settled: "turn-settled",
 } as const;

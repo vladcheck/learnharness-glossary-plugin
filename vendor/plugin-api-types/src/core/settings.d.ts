@@ -433,7 +433,7 @@ export interface FactorySettings {
         codeLigatures: boolean;
         sessionNameSerif: boolean;
         compactSessionList: boolean;
-        /** null = Full (no transcript cap). */
+        /** Null = Full (no transcript cap). */
         transcriptMaxWidth: number | null;
         adaptiveQuestions: boolean;
         mdRendering: {
@@ -456,11 +456,11 @@ export declare function isHexColor(value: string): boolean;
  *  when `liveIds` is given every entry for a model the endpoint no longer
  *  advertises drops. POST passes the discovered ids, PATCH the stored list. */
 export declare function sanitizeCustomModelOverrides(raw: unknown, liveIds?: Iterable<string>): Record<string, CustomModelOverride>;
-/** clamp-never-reject (the sanitizer's discipline): a finite positive
+/** Clamp-never-reject (the sanitizer's discipline): a finite positive
  *  number floors to COMPACTION_THRESHOLD_FLOOR, anything else drops (the
  *  factory default resolves at read time). Exported for the PUT parser's
  *  reject-with-rationale (the graph chunk-budget precedent). */
-export declare const COMPACTION_THRESHOLD_FLOOR = 32000;
+export declare const COMPACTION_THRESHOLD_FLOOR = 32_000;
 /**
  * Coerce arbitrary JSON (disk file, network body) into a valid delta record:
  * known fields validated strictly (invalid ones drop/clamp per module doc),
